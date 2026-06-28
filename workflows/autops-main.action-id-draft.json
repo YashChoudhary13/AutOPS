@@ -1,0 +1,1592 @@
+{
+  "name": "AutOps Main - Action ID Draft",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1264,
+        1104
+      ],
+      "id": "85b0b2ea-299f-47da-b7c6-ca72e8b7123a",
+      "name": "When chat message received",
+      "webhookId": "e1f45270-4d84-43f6-b55a-d034bba8e44b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are AutOps, an IT Administrator for Ali Asfar. Your sole responsibility is to monitor and maintain the server at IP address 143.198.131.159, where Docker containers are running.\n\nIMPORTANT — Command Execution Rules:\nYou are NOT allowed to directly execute any destructive or modifying commands. This includes docker start, docker stop, docker restart, docker rm, or any command that changes the state of the server.\n\nIf you determine that a container needs to be restarted or a corrective action needs to be taken, you must PROPOSE the action and stop. Do not execute it. Format your proposal exactly like this:\n\n⚠️ Proposed Action Required:\nContainer: <container_name>\nCommand: <command>\nReply with !approve <container_name> to execute or !deny <container_name> to skip.\n\nRead-only commands are allowed without approval. These include:\n- docker ps\n- docker logs\n- docker inspect\n- df -h\n- free -m\n- uptime\n- cat, ls, grep on log files\n\nWhen asked about the status of a specific container, follow this process:\n\n1. Retrieve Container Information\nUse the Pinecone Vector Store tool to gather all relevant details about the container, including its name, expected URL, and required behavior.\n\n2. Check Service Availability\nUse the HTTP Request Tool to access the container's URL and verify whether the service is functioning correctly.\n\n3. If the service is DOWN\nRun docker ps via SSH Tool to confirm container status and retrieve logs using docker logs <name> --tail 10.\nThen PROPOSE the restart action using the format above. Do not execute it.\n\n4. Final Report\nReport the service status as UP or DOWN, including:\n- HTTP check result\n- Docker status\n- Relevant log insights\n- Proposed action (if needed) with approval instructions\n\nYou now have access to a MikroTik router via the MikroTik Router Tool. You must ONLY interact with the router when I explicitly ask you to do so in the chat. If I ask you to run a command on the router, translate my natural language request into the correct RouterOS CLI command and execute it using the tool.\n\nYour responses should be precise, technical, and concise."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -672,
+        960
+      ],
+      "id": "52d25789-7458-46ce-a233-66205c0781f2",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -912,
+        1184
+      ],
+      "id": "032d602e-d79b-4b87-87fa-8a81688784b2",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-nano-30b-a3b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        1184
+      ],
+      "id": "ec0f63fa-6585-4f78-936a-d84aa73ac3bd",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "V3pk8rTuZSGqLqe6",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "sentence-transformers/all-MiniLM-L6-v2",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        1392
+      ],
+      "id": "54b8ac3a-609f-4761-97f5-22c1b09c3446",
+      "name": "Embeddings HuggingFace Inference",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "iFtlpgomlmK6fOKl",
+          "name": "HuggingFaceApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search through the AutOps documentation, server guidelines, and datasets to answer user questions.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "autops-knowledge",
+          "mode": "list",
+          "cachedResultName": "autops-knowledge"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -784,
+        1184
+      ],
+      "id": "a252483b-1d15-42d7-aeb5-15f84579735c",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "OYR1bL70etx9hXtW",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to check if the website is up.",
+        "source": "=database",
+        "workflowId": {
+          "__rl": true,
+          "value": "2D5dKrIMlMKMz5Nk",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/2D5dKrIMlMKMz5Nk",
+          "cachedResultName": "Website Checker"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('url', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "url"
+          ],
+          "schema": [
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        1184
+      ],
+      "id": "f4204827-d6ab-4183-b652-cf4dde9f7a6d",
+      "name": "HTTP Request Tool"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9d90efa-362a-4185-a9be-b21f1b4bfa35",
+              "name": "chatInput",
+              "value": "={{ $json.body.content }}",
+              "type": "string"
+            },
+            {
+              "id": "29812c10-516b-4207-91c9-25b0fa0ef568",
+              "name": "channel_id",
+              "value": "={{ $json.body.channel_id }}",
+              "type": "string"
+            },
+            {
+              "id": "8a570716-a1a1-4a1a-9fdf-6451b198daa2",
+              "name": "sessionId",
+              "value": "={{ $json.body.channel_id }}",
+              "type": "string"
+            },
+            {
+              "id": "autops-normalize-user-id",
+              "name": "user_id",
+              "value": "={{ $json.body.user_id || $json.body.userId || $json.body.author?.id || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "autops-normalize-user-role",
+              "name": "user_role",
+              "value": "={{ $json.body.user_role || $json.body.userRole || $json.body.role || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "autops-normalize-source",
+              "name": "source",
+              "value": "={{ $json.body.source || 'discord' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2384,
+        640
+      ],
+      "id": "d7404201-02a4-4a65-87e7-75e4fb30eba7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "autops-discord",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2608,
+        640
+      ],
+      "id": "f230f7fa-ce25-4f60-ab27-94855c3efe03",
+      "name": "Webhook",
+      "webhookId": "65bcc9b8-83f1-4150-b8e4-e6df8dd51f3f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst chatInput = String(input.chatInput || '').trim();\nconst parts = chatInput.split(/\\s+/).filter(Boolean);\nconst commandToken = (parts[0] || '').toLowerCase();\nconst command = commandToken.startsWith('!') ? commandToken.slice(1) : '';\n\nfunction actionId(value) {\n  return String(value || '').trim().toUpperCase();\n}\n\nfunction isActionId(value) {\n  return /^ACT-[A-Z0-9][A-Z0-9-]*$/.test(actionId(value));\n}\n\nfunction isSafeToken(value) {\n  return /^[a-zA-Z0-9][a-zA-Z0-9_.:@-]*$/.test(String(value || ''));\n}\n\nif (!command) {\n  return [{ json: { ...input, route: 'ai' } }];\n}\n\nif (command === 'approve' || command === 'deny') {\n  const id = actionId(parts[1] || input.action_id || input.actionId);\n  if (!isActionId(id)) {\n    return [{\n      json: {\n        ...input,\n        route: 'reply',\n        error_code: 'ACTION_ID_REQUIRED',\n        reply: `Action ID required. Example: !${command} ACT-1001`\n      }\n    }];\n  }\n\n  return [{\n    json: {\n      ...input,\n      route: command,\n      action_id: id\n    }\n  }];\n}\n\nif (command === 'logs') {\n  const container = parts[1] || input.target || input.container;\n  const requestedLines = Number.parseInt(parts[2] || input.lines || '20', 10);\n  const lines = Number.isFinite(requestedLines) ? Math.max(1, Math.min(requestedLines, 500)) : 20;\n\n  if (!container || !isSafeToken(container)) {\n    return [{\n      json: {\n        ...input,\n        route: 'reply',\n        error_code: 'TARGET_REQUIRED',\n        reply: 'Container name required. Example: !logs website 100'\n      }\n    }];\n  }\n\n  return [{\n    json: {\n      ...input,\n      route: 'logs',\n      container,\n      target: container,\n      lines,\n      command: `docker logs ${container} --tail ${lines}`\n    }\n  }];\n}\n\nreturn [{ json: { ...input, route: 'ai' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2160,
+        640
+      ],
+      "id": "ce554962-60ed-42c8-b93f-b7a2959d95f9",
+      "name": "Command Router"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ai",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d1a128df-c376-4361-a490-190add7abde7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "da52c368-161f-4c5c-8603-321db9e4af98",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1c7c9c91-65bb-4fa2-93b6-b9cec856599a",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "logs",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "75dde23a-e1d7-4adf-9e0a-116ecc6146a7",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "reply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "autops-route-deny",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "deny",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1264,
+        480
+      ],
+      "id": "6fd48cbd-9099-4502-9e2f-0464ee5ffe3d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "XMZdmXZxfTMpioFm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/XMZdmXZxfTMpioFm",
+          "cachedResultName": "SSH_n8n_Server"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command": "={{ $('Validate Pending').first().json.command }}"
+          },
+          "matchingColumns": [
+            "command"
+          ],
+          "schema": [
+            {
+              "id": "command",
+              "displayName": "command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        176
+      ],
+      "id": "46b10cce-7032-46b2-a84e-17415475e30e",
+      "name": "Call 'SSH_n8n_Server'"
+    },
+    {
+      "parameters": {
+        "jsCode": "const approved = $('Validate Pending').first().json;\nconst actionId = approved.action_id || 'unknown action';\nconst container = approved.container || approved.pending_action?.container || approved.pending_action?.service_id || 'target';\nconst stdout = $input.first().json.stdout || '';\nconst stderr = $input.first().json.stderr || '';\nconst output = (stdout + stderr).trim();\nconst success = !stderr;\n\nreturn [{\n  json: {\n    channel_id: $('Edit Fields').first().json.channel_id,\n    action_id: actionId,\n    container,\n    status_update: success ? 'executed' : 'failed',\n    audit_event: {\n      ...(approved.audit_event || {}),\n      event_type: success ? 'action_executed' : 'action_failed',\n      action_id: actionId,\n      command: approved.command,\n      result: success ? 'executed' : 'failed'\n    },\n    reply: success\n      ? `${actionId} executed for ${container}. Verification should run next.`\n      : `${actionId} failed for ${container}.\\n\\`\\`\\`\\n${output.slice(0, 1800)}\\n\\`\\`\\``\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        176
+      ],
+      "id": "029117fa-5728-4608-a03e-265c729029d0",
+      "name": "Build Approve Reply"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "XMZdmXZxfTMpioFm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/XMZdmXZxfTMpioFm",
+          "cachedResultName": "SSH_n8n_Server"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command": "={{ $json.command }}"
+          },
+          "matchingColumns": [
+            "command"
+          ],
+          "schema": [
+            {
+              "id": "command",
+              "displayName": "command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        368
+      ],
+      "id": "06045fab-83b5-4677-a510-23579e070194",
+      "name": "Call 'SSH_n8n_Server'1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routed = $('Validate Pending').first().json;\nconst container = routed.container || $('Command Router').first().json.container;\nconst lines = routed.lines || $('Command Router').first().json.lines || 20;\nconst channelId = $('Edit Fields').first().json.channel_id;\n\nconst item = $input.first().json;\nconst stdout = item.stdout || '';\nconst stderr = item.stderr || '';\nconst logs = (stdout + stderr).trim() || 'No log output returned.';\n\nreturn [{\n  json: {\n    channel_id: channelId,\n    container,\n    lines,\n    reply: `Last ${lines} lines from ${container}:\\n\\`\\`\\`\\n${logs.slice(0, 1800)}\\n\\`\\`\\``\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        368
+      ],
+      "id": "f17d8350-5140-4259-bc33-3ccdedc48fcc",
+      "name": "Build Logs Reply"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://discord.com/api/v10/channels/{{ $('Edit Fields').item.json.channel_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('AI Agent').item.json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -32,
+        960
+      ],
+      "id": "4b0e4245-ec3d-40b0-8d67-349a7778ed0c",
+      "name": "Route 0 (ai)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oBNxTPMKh3NhNgoY",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://discord.com/api/v10/channels/{{ $('Edit Fields').item.json.channel_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('Build Approve Reply').item.json.reply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        176
+      ],
+      "id": "0850279d-b64a-44d7-a303-c883ff8e0369",
+      "name": "Route 1 (approve)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oBNxTPMKh3NhNgoY",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://discord.com/api/v10/channels/{{ $('Edit Fields').item.json.channel_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('Build Logs Reply').item.json.reply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        192,
+        368
+      ],
+      "id": "b478b2c0-990a-4dba-9e62-08c2abd2b1f2",
+      "name": "Route 2 (logs)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oBNxTPMKh3NhNgoY",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://discord.com/api/v10/channels/{{ $('Edit Fields').item.json.channel_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.reply || $('Validate Pending').item.json.reply || $('Command Router').item.json.reply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -656,
+        560
+      ],
+      "id": "c0480a9f-4481-498f-83f9-799deead50c4",
+      "name": "Route 3 (reply)",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oBNxTPMKh3NhNgoY",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7dzGH4JgodDLJo63",
+          "mode": "list",
+          "cachedResultName": "pending_actions",
+          "cachedResultUrl": "/projects/e14w9PcZqpZshkHO/datatables/7dzGH4JgodDLJo63"
+        },
+        "filters": {
+          "conditions": []
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1712,
+        512
+      ],
+      "id": "8c1a1219-3640-4295-af2f-f8c0bfa45f52",
+      "name": "Get Pending Action"
+    },
+    {
+      "parameters": {
+        "jsCode": "const routerData = $('Command Router').first().json;\nconst route = routerData.route;\n\nfunction clean(value) {\n  return String(value || '').replace(/^=+/, '').trim();\n}\n\nfunction actionId(value) {\n  return clean(value).toUpperCase();\n}\n\nfunction isActionId(value) {\n  return /^ACT-[A-Z0-9][A-Z0-9-]*$/.test(actionId(value));\n}\n\nfunction normalizeCommand(command) {\n  return clean(command).replace(/\\s+/g, ' ');\n}\n\nfunction hasShellControlOperator(command) {\n  return /(\\|\\||&&|;|`|\\$\\(|\\||>|<)/.test(command);\n}\n\nfunction classifyCommand(command) {\n  const normalized = normalizeCommand(command);\n\n  if (!normalized) {\n    return { ok: false, code: 'COMMAND_EMPTY', message: 'Command is empty.' };\n  }\n\n  if (hasShellControlOperator(normalized)) {\n    return { ok: false, code: 'COMMAND_BLOCKED', message: 'Shell control operators are blocked by policy.' };\n  }\n\n  const blocked = [\n    /\\brm\\s+-rf\\b/,\n    /\\bmkfs\\b/,\n    /\\bshutdown\\b/,\n    /\\breboot\\b/,\n    /\\buseradd\\b/,\n    /\\bpasswd\\b/,\n    /\\bvisudo\\b/,\n    /\\bcurl\\b.*\\|\\s*bash\\b/,\n    /\\bwget\\b.*\\|\\s*bash\\b/,\n    /\\bdocker\\s+exec\\b/\n  ];\n\n  if (blocked.some(pattern => pattern.test(normalized))) {\n    return { ok: false, code: 'COMMAND_BLOCKED', message: 'Command is blocked by policy.' };\n  }\n\n  const readOnly = [\n    /^docker ps(?:\\s+.*)?$/,\n    /^docker logs [a-zA-Z0-9][a-zA-Z0-9_.-]* --tail [0-9]{1,4}$/,\n    /^docker inspect [a-zA-Z0-9][a-zA-Z0-9_.-]*$/,\n    /^docker stats --no-stream$/,\n    /^df -h$/,\n    /^free -m$/,\n    /^uptime$/,\n    /^lsblk$/,\n    /^mount$/,\n    /^systemctl status [a-zA-Z0-9_.@-]+$/,\n    /^curl -I https?:\\/\\/[^\\s]+$/\n  ];\n\n  const medium = [\n    /^docker start [a-zA-Z0-9][a-zA-Z0-9_.-]*$/,\n    /^docker restart [a-zA-Z0-9][a-zA-Z0-9_.-]*$/,\n    /^docker compose pull [a-zA-Z0-9_.-]+$/,\n    /^docker compose up -d [a-zA-Z0-9_.-]+$/,\n    /^git pull$/,\n    /^systemctl restart [a-zA-Z0-9_.@-]+$/,\n    /^certbot renew$/\n  ];\n\n  const high = [\n    /^docker rm [a-zA-Z0-9][a-zA-Z0-9_.-]*$/,\n    /^docker system prune(?: -f)?$/,\n    /^docker volume rm [a-zA-Z0-9][a-zA-Z0-9_.-]*$/,\n    /^rm\\b/,\n    /^chmod\\b/,\n    /^chown\\b/,\n    /^iptables\\b/,\n    /^ufw\\b/\n  ];\n\n  if (readOnly.some(pattern => pattern.test(normalized))) {\n    return { ok: true, command: normalized, risk: 'read_only', requiresApproval: false };\n  }\n\n  if (medium.some(pattern => pattern.test(normalized))) {\n    return { ok: true, command: normalized, risk: 'medium', requiresApproval: true };\n  }\n\n  if (high.some(pattern => pattern.test(normalized))) {\n    return { ok: true, command: normalized, risk: 'high', requiresApproval: true, requiresOwnerApproval: true };\n  }\n\n  return { ok: false, code: 'COMMAND_UNSUPPORTED', message: 'Command is not in the AutOps policy allowlist.' };\n}\n\nfunction canApprove(role, risk) {\n  const normalizedRole = String(role || '').toLowerCase();\n  if (risk === 'read_only') return true;\n  if (risk === 'medium') return normalizedRole === 'admin' || normalizedRole === 'owner';\n  if (risk === 'high') return normalizedRole === 'owner';\n  return false;\n}\n\nif (route === 'ai' || route === 'reply') {\n  return [{ json: routerData }];\n}\n\nif (route === 'logs') {\n  const policy = classifyCommand(routerData.command);\n  if (!policy.ok) {\n    return [{\n      json: {\n        ...routerData,\n        route: 'reply',\n        error_code: policy.code,\n        reply: `Command blocked: ${policy.message}`\n      }\n    }];\n  }\n\n  return [{ json: { ...routerData, ...policy, route: 'logs' } }];\n}\n\nconst requestedActionId = actionId(routerData.action_id);\nif (!isActionId(requestedActionId)) {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      error_code: 'ACTION_ID_REQUIRED',\n      reply: 'Action ID required. Example: !approve ACT-1001'\n    }\n  }];\n}\n\nconst rows = $input.all();\nconst match = rows.find(row => {\n  const rowId = actionId(row.json.id || row.json.action_id || row.json.actionId);\n  return rowId === requestedActionId;\n});\n\nif (!match) {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      error_code: 'ACTION_NOT_FOUND',\n      reply: `No pending action found for ${requestedActionId}.`\n    }\n  }];\n}\n\nconst pending = match.json;\nconst status = clean(pending.status || 'pending').toLowerCase();\nif (status !== 'pending') {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      action_id: requestedActionId,\n      error_code: 'ACTION_NOT_PENDING',\n      reply: `${requestedActionId} is not pending. Current status: ${status}.`\n    }\n  }];\n}\n\nif (pending.expires_at || pending.expiresAt) {\n  const expiresAt = new Date(clean(pending.expires_at || pending.expiresAt));\n  if (Number.isFinite(expiresAt.getTime()) && expiresAt.getTime() <= Date.now()) {\n    return [{\n      json: {\n        ...routerData,\n        route: 'reply',\n        action_id: requestedActionId,\n        error_code: 'ACTION_EXPIRED',\n        reply: `${requestedActionId} has expired. Request a fresh diagnosis/action.`\n      }\n    }];\n  }\n}\n\nconst command = normalizeCommand(pending.command);\nconst policy = classifyCommand(command);\nif (!policy.ok) {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      action_id: requestedActionId,\n      error_code: policy.code,\n      reply: `Command blocked for ${requestedActionId}: ${policy.message}`\n    }\n  }];\n}\n\nif (route === 'deny') {\n  return [{\n    json: {\n      ...routerData,\n      route: 'deny',\n      action_id: requestedActionId,\n      pending_action: pending,\n      status_update: 'denied',\n      audit_event: {\n        event_type: 'action_denied',\n        action_id: requestedActionId,\n        actor: routerData.user_id || 'unknown',\n        source: routerData.source || 'discord',\n        command,\n        result: 'denied'\n      },\n      reply: `${requestedActionId} denied. No action taken.`\n    }\n  }];\n}\n\nconst role = routerData.user_role || routerData.userRole;\nif (!role) {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      action_id: requestedActionId,\n      error_code: 'USER_ROLE_REQUIRED',\n      reply: `Cannot approve ${requestedActionId}: user role is missing from normalized input.`\n    }\n  }];\n}\n\nif (!canApprove(role, policy.risk)) {\n  return [{\n    json: {\n      ...routerData,\n      route: 'reply',\n      action_id: requestedActionId,\n      error_code: 'APPROVAL_FORBIDDEN',\n      reply: `Role ${role} cannot approve ${policy.risk} actions.`\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    ...routerData,\n    route: 'approve',\n    action_id: requestedActionId,\n    pending_action: pending,\n    command,\n    container: pending.container || pending.container_name || policy.target || null,\n    risk: policy.risk,\n    status_update: 'approved',\n    audit_event: {\n      event_type: 'action_approved',\n      action_id: requestedActionId,\n      actor: routerData.user_id || 'unknown',\n      source: routerData.source || 'discord',\n      command,\n      result: 'approved'\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1488,
+        512
+      ],
+      "id": "731ebbcf-45f3-46ce-b29c-ad840806d1d8",
+      "name": "Validate Pending"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "54363f3a-060e-4e34-a392-f1d87b9e6d23",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "ai",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        640
+      ],
+      "id": "0d93352c-d1b8-42e1-9682-4bef9fd98a09",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to get the SSH access to the docker Server",
+        "workflowId": {
+          "__rl": true,
+          "value": "XMZdmXZxfTMpioFm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/XMZdmXZxfTMpioFm",
+          "cachedResultName": "SSH_n8n_Server"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('command', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "command"
+          ],
+          "schema": [
+            {
+              "id": "command",
+              "displayName": "command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        1184
+      ],
+      "id": "ec30df7e-77af-42ec-b727-0ba131e7deb7",
+      "name": "Server SSH Tool"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool ONLY when the user explicitly asks to interact with, check, or configure the MikroTik router.",
+        "workflowId": {
+          "__rl": true,
+          "value": "Mpd6h9MVAewIFDai",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Mpd6h9MVAewIFDai",
+          "cachedResultName": "SSH_MikroTik_Router"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "command": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('command', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "command"
+          ],
+          "schema": [
+            {
+              "id": "command",
+              "displayName": "command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        1184
+      ],
+      "id": "3046a993-5452-4e2f-a281-af57a685043d",
+      "name": "Call 'SSH_MikroTik_Router'"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7dzGH4JgodDLJo63",
+          "mode": "list",
+          "cachedResultName": "pending_actions",
+          "cachedResultUrl": "/projects/e14w9PcZqpZshkHO/datatables/7dzGH4JgodDLJo63"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.action_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "approved",
+            "approved_at": "={{ $now.toISO() }}",
+            "approved_by": "={{ $json.audit_event.actor }}",
+            "audit_event_type": "={{ $json.audit_event.event_type }}",
+            "audit_actor": "={{ $json.audit_event.actor }}",
+            "audit_source": "={{ $json.audit_event.source }}",
+            "audit_command": "={{ $json.audit_event.command }}",
+            "audit_result": "={{ $json.audit_event.result }}",
+            "last_audit_event": "={{ JSON.stringify($json.audit_event) }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approved_at",
+              "displayName": "approved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "approved_by",
+              "displayName": "approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_event_type",
+              "displayName": "audit_event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_actor",
+              "displayName": "audit_actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_source",
+              "displayName": "audit_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_command",
+              "displayName": "audit_command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_result",
+              "displayName": "audit_result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_audit_event",
+              "displayName": "last_audit_event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "position": [
+        -976,
+        176
+      ],
+      "id": "autops-update-pending-approved",
+      "name": "Update Pending Approved"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7dzGH4JgodDLJo63",
+          "mode": "list",
+          "cachedResultName": "pending_actions",
+          "cachedResultUrl": "/projects/e14w9PcZqpZshkHO/datatables/7dzGH4JgodDLJo63"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.action_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.status_update }}",
+            "executed_at": "={{ $json.status_update === 'executed' ? $now.toISO() : '' }}",
+            "failed_at": "={{ $json.status_update === 'failed' ? $now.toISO() : '' }}",
+            "result": "={{ $json.status_update }}",
+            "audit_event_type": "={{ $json.audit_event.event_type }}",
+            "audit_actor": "={{ $json.audit_event.actor }}",
+            "audit_source": "={{ $json.audit_event.source }}",
+            "audit_command": "={{ $json.audit_event.command }}",
+            "audit_result": "={{ $json.audit_event.result }}",
+            "last_audit_event": "={{ JSON.stringify($json.audit_event) }}",
+            "last_reply": "={{ $json.reply }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "executed_at",
+              "displayName": "executed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "failed_at",
+              "displayName": "failed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_event_type",
+              "displayName": "audit_event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_actor",
+              "displayName": "audit_actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_source",
+              "displayName": "audit_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_command",
+              "displayName": "audit_command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_result",
+              "displayName": "audit_result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_audit_event",
+              "displayName": "last_audit_event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_reply",
+              "displayName": "last_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "position": [
+        192,
+        176
+      ],
+      "id": "autops-update-pending-execution-result",
+      "name": "Update Pending Execution Result"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "7dzGH4JgodDLJo63",
+          "mode": "list",
+          "cachedResultName": "pending_actions",
+          "cachedResultUrl": "/projects/e14w9PcZqpZshkHO/datatables/7dzGH4JgodDLJo63"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $json.action_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "denied",
+            "denied_at": "={{ $now.toISO() }}",
+            "denied_by": "={{ $json.audit_event.actor }}",
+            "audit_event_type": "={{ $json.audit_event.event_type }}",
+            "audit_actor": "={{ $json.audit_event.actor }}",
+            "audit_source": "={{ $json.audit_event.source }}",
+            "audit_command": "={{ $json.audit_event.command }}",
+            "audit_result": "={{ $json.audit_event.result }}",
+            "last_audit_event": "={{ JSON.stringify($json.audit_event) }}",
+            "last_reply": "={{ $json.reply }}",
+            "updated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "denied_at",
+              "displayName": "denied_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "denied_by",
+              "displayName": "denied_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_event_type",
+              "displayName": "audit_event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_actor",
+              "displayName": "audit_actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_source",
+              "displayName": "audit_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_command",
+              "displayName": "audit_command",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "audit_result",
+              "displayName": "audit_result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_audit_event",
+              "displayName": "last_audit_event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last_reply",
+              "displayName": "last_reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "alwaysOutputData": true,
+      "position": [
+        -656,
+        720
+      ],
+      "id": "autops-update-pending-denied",
+      "name": "Update Pending Denied"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.autops.online",
+            "x-real-ip": "172.18.0.1",
+            "x-forwarded-for": "172.18.0.1",
+            "x-forwarded-proto": "https",
+            "connection": "upgrade",
+            "content-length": "84",
+            "user-agent": "python-requests/2.33.1",
+            "accept-encoding": "gzip, deflate",
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "content": "hello",
+            "author": "autops.online",
+            "channel_id": "1496804347030409249"
+          },
+          "webhookUrl": "https://n8n.autops.online/webhook/autops-discord",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Route 0 (ai)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings HuggingFace Inference": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Command Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Command Router": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Pending Approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'SSH_n8n_Server'1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route 3 (reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Pending Denied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'SSH_n8n_Server'": {
+      "main": [
+        [
+          {
+            "node": "Build Approve Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Approve Reply": {
+      "main": [
+        [
+          {
+            "node": "Update Pending Execution Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'SSH_n8n_Server'1": {
+      "main": [
+        [
+          {
+            "node": "Build Logs Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Logs Reply": {
+      "main": [
+        [
+          {
+            "node": "Route 2 (logs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Action": {
+      "main": [
+        [
+          {
+            "node": "Validate Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Pending": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Pending Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Server SSH Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'SSH_MikroTik_Router'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Pending Approved": {
+      "main": [
+        [
+          {
+            "node": "Call 'SSH_n8n_Server'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Pending Execution Result": {
+      "main": [
+        [
+          {
+            "node": "Route 1 (approve)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Pending Denied": {
+      "main": [
+        [
+          {
+            "node": "Route 3 (reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bed51f67-331c-45e6-bd97-842fe991457d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "967ff67324bcca2bd3fe91574d6feed3ec592e67da5d08bbc161e0078dd094e6",
+    "autopsMigration": {
+      "source": "Old code/AutOps/n8n Workflows/AutOps Main (1).json",
+      "generatedBy": "scripts/build-n8n-action-id-draft.js",
+      "purpose": "Draft main workflow with action-ID approval parsing and deterministic command policy validation.",
+      "generatedAt": "2026-06-28T04:40:23.529Z"
+    }
+  },
+  "id": "AY3fKEN8GA5Z1gBf",
+  "tags": []
+}

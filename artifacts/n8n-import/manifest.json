@@ -1,0 +1,65 @@
+{
+  "packageType": "autops-n8n-action-id-draft-import",
+  "generatedAt": "2026-06-28T05:50:09.498Z",
+  "status": "inactive-review-only",
+  "warning": "Do not activate these workflows until the checklist and manual Discord tests pass.",
+  "requiredPendingActionsColumns": [
+    "action_id",
+    "approved_at",
+    "approved_by",
+    "audit_actor",
+    "audit_command",
+    "audit_event_type",
+    "audit_result",
+    "audit_source",
+    "command",
+    "container",
+    "created_at",
+    "denied_at",
+    "denied_by",
+    "detected_at",
+    "executed_at",
+    "expires_at",
+    "failed_at",
+    "id",
+    "last_audit_event",
+    "last_reply",
+    "reason",
+    "result",
+    "risk_level",
+    "service_id",
+    "status",
+    "updated_at"
+  ],
+  "files": [
+    {
+      "label": "main",
+      "workflowName": "AutOps Main - Action ID Draft",
+      "active": false,
+      "source": "Old code/AutOps/n8n Workflows/AutOps Main (1).json",
+      "generatedBy": "scripts/build-n8n-action-id-draft.js",
+      "generatedAt": "2026-06-28T04:40:23.529Z",
+      "importFile": "AutOps Main - Action ID Draft.json",
+      "sha256": "1b0b446f358284fc49a01b012d876cbfe82e7f266e43a030ce974014f5ded3f0",
+      "packagePath": "artifacts/n8n-import/AutOps Main - Action ID Draft.json"
+    },
+    {
+      "label": "health-check",
+      "workflowName": "AutOps Health Check - Action ID Draft",
+      "active": false,
+      "source": "Old code/AutOps/n8n Workflows/AutOps Health Check (1).json",
+      "generatedBy": "scripts/build-n8n-action-id-draft.js",
+      "generatedAt": "2026-06-28T04:40:23.533Z",
+      "importFile": "AutOps Health Check - Action ID Draft.json",
+      "sha256": "0e346e57e791a0b78f8db7096a92ea7072f5974f3433b33fff888a438f3991c8",
+      "packagePath": "artifacts/n8n-import/AutOps Health Check - Action ID Draft.json"
+    }
+  ],
+  "preflightCommands": [
+    "npm run build:n8n-draft",
+    "npm run check:n8n-import",
+    "npm run check:n8n-scope",
+    "npm test"
+  ],
+  "manualChecklist": "workflows/n8n-import-checklist.md"
+}

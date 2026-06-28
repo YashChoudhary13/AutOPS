@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AutOps Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>AutOps</span>
+        </div>
+        <nav class="nav-list">
+          <a class="active" href="#">Overview</a>
+          <a href="#">Services</a>
+          <a href="#">Incidents</a>
+          <a href="#">Approvals</a>
+          <a href="#">Logs</a>
+          <a href="#">Runbooks</a>
+          <a href="#">Memory</a>
+          <a href="#">Audit</a>
+        </nav>
+        <div class="rail-footer">
+          <span class="env-dot"></span>
+          <span>prod-nyc1</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Primary server</p>
+            <h1>Operations Overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="command-trigger" type="button">
+              <span>diagnose website</span>
+              <kbd>Cmd K</kbd>
+            </button>
+            <span class="health-chip down">2 down</span>
+            <span class="timestamp">checked 42s ago</span>
+          </div>
+        </header>
+
+        <section class="state-band" aria-label="Current state">
+          <div class="state-summary">
+            <p class="eyebrow">Current answer</p>
+            <h2>Reverse proxy is serving 502 while the app container is stopped.</h2>
+            <p>
+              AutOps found one pending medium-risk action. The command is staged,
+              validated, and waiting for approval by action ID.
+            </p>
+          </div>
+          <div class="state-metrics" aria-label="Health metrics">
+            <div>
+              <span class="metric-value">11</span>
+              <span class="metric-label">containers</span>
+            </div>
+            <div>
+              <span class="metric-value amber">1</span>
+              <span class="metric-label">pending</span>
+            </div>
+            <div>
+              <span class="metric-value red">2</span>
+              <span class="metric-label">incidents</span>
+            </div>
+            <div>
+              <span class="metric-value green">9</span>
+              <span class="metric-label">healthy</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="content-grid">
+          <section class="main-column" aria-label="Operational queue">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Pending approval</p>
+                <h3>ACT-WEBSITE-START</h3>
+              </div>
+              <span class="risk-badge">medium risk</span>
+            </div>
+
+            <article class="approval-row">
+              <div class="approval-copy">
+                <div class="row-kicker">website - container stopped - expires in 13m</div>
+                <code>docker start website</code>
+                <p>
+                  Container <strong>website</strong> is not running. Public HTTP
+                  check returned 502 and the proxy upstream has no live target.
+                </p>
+              </div>
+              <div class="approval-actions">
+                <button class="quiet" type="button">Deny</button>
+                <button class="primary" type="button">Approve</button>
+              </div>
+            </article>
+
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Services</p>
+                <h3>Container health</h3>
+              </div>
+              <button class="small-button" type="button">Fetch logs</button>
+            </div>
+
+            <div class="service-table" role="table" aria-label="Services">
+              <div class="table-row table-head" role="row">
+                <span>Service</span>
+                <span>Status</span>
+                <span>Container</span>
+                <span>Last check</span>
+              </div>
+              <div class="table-row selected" role="row">
+                <span>Website</span>
+                <span class="status down">DOWN</span>
+                <span>website</span>
+                <span>42s ago</span>
+              </div>
+              <div class="table-row" role="row">
+                <span>n8n</span>
+                <span class="status up">UP</span>
+                <span>n8n</span>
+                <span>1m ago</span>
+              </div>
+              <div class="table-row" role="row">
+                <span>Postgres</span>
+                <span class="status up">UP</span>
+                <span>postgres</span>
+                <span>1m ago</span>
+              </div>
+              <div class="table-row" role="row">
+                <span>Certbot</span>
+                <span class="status unknown">IGNORED</span>
+                <span>n8n-certbot-1</span>
+                <span>5m ago</span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="context-panel" aria-label="AutOps context">
+            <section class="panel-section">
+              <p class="eyebrow">AutOps recommendation</p>
+              <h3>Restart the stopped website container.</h3>
+              <ul class="evidence-list">
+                <li><span>HTTP</span><strong>502 Bad Gateway</strong></li>
+                <li><span>Docker</span><strong>Exited 18m ago</strong></li>
+                <li><span>Policy</span><strong>approval required</strong></li>
+              </ul>
+            </section>
+
+            <section class="panel-section">
+              <p class="eyebrow">Workflow path</p>
+              <ol class="timeline">
+                <li class="done">Health check detected outage</li>
+                <li class="done">Pending action created</li>
+                <li class="active">Awaiting ACT-WEBSITE-START</li>
+                <li>Execute validated command</li>
+                <li>Verify service recovery</li>
+              </ol>
+            </section>
+
+            <section class="panel-section topology" aria-label="Service topology">
+              <p class="eyebrow">Route</p>
+              <div class="topology-line">
+                <span class="node good">nginx</span>
+                <span class="link broken"></span>
+                <span class="node bad">website</span>
+                <span class="link"></span>
+                <span class="node good">postgres</span>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

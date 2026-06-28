@@ -1,0 +1,69 @@
+{
+  "name": "SSH_n8n_Server",
+  "nodes": [
+    {
+      "parameters": {
+        "command": "={{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        688,
+        32
+      ],
+      "id": "0ff2507d-4dde-4529-bfb0-d95680bb06ec",
+      "name": "Execute a command",
+      "credentials": {
+        "sshPassword": {
+          "id": "4H7s9SU0Lr94ewEY",
+          "name": "SSH Password account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "command"
+            }
+          ]
+        }
+      },
+      "id": "ce1af2ba-a32b-455b-9353-75c77bb9777f",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        480,
+        32
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Execute a command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4b981b18-ed3b-4dff-8359-ca353f0f102c",
+  "meta": {
+    "instanceId": "967ff67324bcca2bd3fe91574d6feed3ec592e67da5d08bbc161e0078dd094e6"
+  },
+  "id": "XMZdmXZxfTMpioFm",
+  "tags": []
+}

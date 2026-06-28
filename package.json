@@ -1,0 +1,14 @@
+{
+  "name": "autops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AutOps safety and command-routing primitives.",
+  "type": "commonjs",
+  "scripts": {
+    "build:n8n-draft": "node scripts/build-n8n-action-id-draft.js",
+    "check:n8n-import": "node scripts/check-n8n-import-readiness.js",
+    "check:n8n-scope": "node scripts/check-n8n-migration-scope.js",
+    "prepare:n8n-import": "node scripts/prepare-n8n-import-package.js",
+    "test": "node --test"
+  }
+}
